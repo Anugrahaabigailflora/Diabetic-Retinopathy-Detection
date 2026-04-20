@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Dashboard Demo</title>
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/antd/5.12.2/reset.min.css">
+    <!-- Babel for JSX transpiling in browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- React and React-DOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <!-- Ant Design JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dayjs/1.11.10/dayjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/antd/5.12.2/antd.min.js"></script>
+    <!-- Ant Design Icons -->
+    <script src="https://unpkg.com/@ant-design/icons/dist/index.umd.js"></script>
+    <!-- Recharts -->
+    <script src="https://unpkg.com/recharts/umd/Recharts.js"></script>
+    <style>
+        body {
+            margin: 0;
+            background: #f0f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        #root {
+            min-height: 100vh;
+        }
+
+        .login-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hidden-sm {
+            @media (max-width: 576px) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { Layout, Menu, Button, theme, Avatar, Dropdown, Space, Typography, Card, Form, Input, Checkbox, message, Row, Col, Statistic, Table, Tag, Skeleton } = antd;
+        const { Header, Sider, Content } = Layout;
+        const { Title, Text } = Typography;
+        const {
+            UserOutlined, LockOutlined, MenuFoldOutlined, MenuUnfoldOutlined,
+            DashboardOutlined, BarChartOutlined, FileTextOutlined, SettingOutlined,
+            LogoutOutlined, SunOutlined, MoonOutlined, ArrowUpOutlined, ArrowDownOutlined,
+            DollarOutlined, ShoppingCartOutlined, LineChartOutlined
+        } = icons;
+        const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } = Recharts;
+
+        // --- Mock Data ---
+        const chartData = [
+            { name: 'Jan', revenue: 4000, users: 2400 },
+            { name: 'Feb', revenue: 3000, users: 1398 },
+            { name: 'Mar', revenue: 2000, users: 9800 },
+            { name: 'Apr', revenue: 2780, users: 3908 },
+            { name: 'May', revenue: 1890, users: 4800 },
+            { name: 'Jun', revenue: 2390, users: 3800 },
+            { name: 'Jul', revenue: 3490, users: 4300 },
+        ];
+
+        const tableData = [
+            { key: '1', customer: 'John Brown', amount: '$120.00', status: 'Completed', date: '2023-11-23' },
+            { key: '2', customer: 'Jim Green', amount: '$45.00', status: 'Pending', date: '2023-11-22' },
+            { key: '3', customer: 'Joe Black', amount: '$600.00', status: 'Completed', date: '2023-11-21' },
+            { key: '4', customer: 'Jim Red', amount: '$15.00', status: 'Refunded', date: '2023-11-20' },
+        ];
+
+        // --- Pages & Components ---
+
+        const LoginPage = ({ onLogin }) => {
+            const [loading, setLoading] = React.useState(false);
+            const onFinish = (values) => {
+                setLoading(true);
+                setTimeout(() => {
+                    setLoading(false);
+                    if (values.email === 'admin@example.com' && values.password === 'admin123') {
+                        message.success('Login Successful!');
+                        onLogin();
+                    } else {
+                        message.error('Invalid credentials! (admin@example.com / admin123)');
+                    }
+                }, 1000);
+            };
+
+            return (
+                <div className="login-bg">
+                    <Card style={{ width: 400, borderRadius: 16, boxShadow: '0 8px 24px rgba(0,0,0,0.15)' }}>
+                        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+                            <Title level={2} style={{ marginBottom: 8 }}>Welcome Back</Title>
+                            <Text type="secondary">Enter your credentials to access your account</Text>
+                        </div>
+                        <Form onFinish={onFinish} layout="vertical" size="large">
+                            <Form.Item name="email" rules={[{ required: true, type: 'email' }]}>
+                                <Input prefix={<UserOutlined />} placeholder="Email" />
+                            </Form.Item>
+                            <Form.Item name="password" rules={[{ required: true }]}>
+                                <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+                            </Form.Item>
+                            <Form.Item>
+                                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Form.Item name="remember" valuePropName="checked" noStyle><Checkbox>Remember me</Checkbox></Form.Item>
+                                    <a href="#">Forgot password?</a>
+                                </div>
+                            </Form.Item>
+                            <Button type="primary" htmlType="submit" loading={loading} block style={{ height: 48 }}>Log in</Button>
+                        </Form>
+                    </Card>
+                </div>
+            );
+        };
+
+        const DashboardOverview = () => {
+            const [loading, setLoading] = React.useState(true);
+            React.useEffect(() => { setTimeout(() => setLoading(false), 800); }, []);
+
+            if (loading) return <Skeleton active paragraph={{ rows: 10 }} />;
+
+            const columns = [
+                { title: 'Customer', dataIndex: 'customer', key: 'customer', render: (text) => <a>{text}</a> },
+                { title: 'Amount', dataIndex: 'amount', key: 'amount' },
+                { title: 'Status', dataIndex: 'status', key: 'status', render: (s) => <Tag color={s === 'Completed' ? 'green' : 'gold'}>{s}</Tag> },
+                { title: 'Date', dataIndex: 'date', key: 'date' },
+            ];
+
+            return (
+                <div style={{ padding: 24 }}>
+                    <Title level={3}>Dashboard Overview</Title>
+                    <Row gutter={[16, 16]}>
+                        {[
+                            { title: 'Users', val: '112,893', icon: <UserOutlined />, color: '#3f8600' },
+                            { title: 'Revenue', val: '$9,321.43', icon: <DollarOutlined />, color: '#cf1322' },
+                            { title: 'Orders', val: '1,560', icon: <ShoppingCartOutlined />, color: '#1677ff' },
+                            { title: 'Performance', val: '98.5%', icon: <LineChartOutlined />, color: '#722ed1' }
+                        ].map((s, i) => (
+                            <Col xs={24} sm={12} lg={6} key={i}>
+                                <Card bordered={false} hoverable>
+                                    <Statistic title={s.title} value={s.val} valueStyle={{ color: s.color }} prefix={s.icon} />
+                                </Card>
+                            </Col>
+                        ))}
+                    </Row>
+                    <Row gutter={[16, 16]} style={{ marginTop: 24 }}>
+                        <Col xs={24} lg={12}>
+                            <Card title="Revenue Trends" bordered={false}>
+                                <div style={{ height: 300 }}>
+                                    <ResponsiveContainer>
+                                        <BarChart data={chartData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Bar dataKey="revenue" fill="#1677ff" /></BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </Card>
+                        </Col>
+                        <Col xs={24} lg={12}>
+                            <Card title="User Growth" bordered={false}>
+                                <div style={{ height: 300 }}>
+                                    <ResponsiveContainer>
+                                        <LineChart data={chartData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" /><YAxis /><Tooltip /><Line type="monotone" dataKey="users" stroke="#82ca9d" /></LineChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </Card>
+                        </Col>
+                    </Row>
+                    <Card title="Recent Transactions" style={{ marginTop: 24 }} bordered={false}>
+                        <Table columns={columns} dataSource={tableData} pagination={false} scroll={{ x: true }} />
+                    </Card>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [loggedIn, setLoggedIn] = React.useState(false);
+            const [collapsed, setCollapsed] = React.useState(false);
+            const [isDarkMode, setIsDarkMode] = React.useState(false);
+
+            if (!loggedIn) return <LoginPage onLogin={() => setLoggedIn(true)} />;
+
+            const menuItems = [
+                { key: '1', icon: <DashboardOutlined />, label: 'Dashboard' },
+                { key: '2', icon: <BarChartOutlined />, label: 'Analytics' },
+                { key: '3', icon: <FileTextOutlined />, label: 'Reports' },
+                { key: '4', icon: <SettingOutlined />, label: 'Settings' },
+            ];
+
+            return (
+                <Layout style={{ minHeight: '100vh' }}>
+                    <Sider trigger={null} collapsible collapsed={collapsed} theme={isDarkMode ? 'dark' : 'light'}>
+                        <div style={{ height: 64, margin: 16, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <Title level={4} style={{ color: isDarkMode ? '#fff' : '#000', margin: 0 }}>{collapsed ? 'AD' : 'AdminDash'}</Title>
+                        </div>
+                        <Menu theme={isDarkMode ? 'dark' : 'light'} mode="inline" defaultSelectedKeys={['1']} items={menuItems} />
+                    </Sider>
+                    <Layout>
+                        <Header style={{ background: isDarkMode ? '#141414' : '#fff', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Button type="text" icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />} onClick={() => setCollapsed(!collapsed)} style={{ fontSize: 16, width: 64, height: 64 }} />
+                            <Space size="large">
+                                <Button type="text" icon={isDarkMode ? <SunOutlined /> : <MoonOutlined />} onClick={() => setIsDarkMode(!isDarkMode)} />
+                                <Dropdown menu={{ items: [{ key: 'logout', label: 'Logout', icon: <LogoutOutlined />, onClick: () => setLoggedIn(false) }] }}>
+                                    <Space style={{ cursor: 'pointer' }}>
+                                        <Avatar icon={<UserOutlined />} />
+                                        <Text strong className="hidden-sm">John Doe</Text>
+                                    </Space>
+                                </Dropdown>
+                            </Space>
+                        </Header>
+                        <Content style={{ margin: '24px 16px', background: isDarkMode ? '#141414' : '#fff', borderRadius: 8 }}>
+                            <DashboardOverview />
+                        </Content>
+                    </Layout>
+                </Layout>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>

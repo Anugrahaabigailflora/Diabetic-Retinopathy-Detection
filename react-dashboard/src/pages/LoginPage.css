@@ -1,0 +1,142 @@
+/* LoginPage.css */
+.dark-login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #080c14; /* Match flask bg-dark */
+    position: relative;
+    overflow: hidden;
+    color: #f0f4ff;
+    font-family: 'Inter', system-ui, sans-serif;
+    width: 100%;
+}
+
+.dark-login-wrapper::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99,179,237,0.08), transparent),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(124,58,237,0.08), transparent);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.glass-login-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 48px 40px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    text-align: center;
+    animation: fadeUp 0.6s ease both;
+    transition: all 0.3s ease;
+}
+
+.glass-login-card:hover {
+    border-color: rgba(99,179,237,0.4);
+    box-shadow: 0 0 40px rgba(99,179,237,0.15);
+}
+
+.login-logo-icon {
+    margin: 0 auto 16px;
+    width: 56px; 
+    height: 56px; 
+    font-size: 24px;
+    background: linear-gradient(135deg, #63b3ed, #7c3aed);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 24px rgba(99,179,237,0.35);
+    animation: pulse-ring 2.5s infinite;
+}
+
+.login-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #f0f4ff;
+}
+
+.login-subtitle {
+    color: #8892a4;
+    font-size: 0.9rem;
+    margin-bottom: 32px;
+}
+
+/* Ant Design overrides for glass card */
+.glass-login-card .ant-input-affix-wrapper,
+.glass-login-card .ant-input {
+    background: rgba(255,255,255,0.03) !important;
+    border-color: rgba(255,255,255,0.08) !important;
+    color: #f0f4ff !important;
+    box-shadow: none !important;
+    transition: all 0.3s ease;
+}
+
+.glass-login-card .ant-input::placeholder {
+    color: #8892a4 !important;
+}
+
+.glass-login-card .ant-input-affix-wrapper:hover,
+.glass-login-card .ant-input-affix-wrapper-focused,
+.glass-login-card .ant-input:hover,
+.glass-login-card .ant-input:focus {
+    border-color: #63b3ed !important;
+    background: rgba(255,255,255,0.05) !important;
+    box-shadow: 0 0 15px rgba(99,179,237,0.1) !important;
+}
+
+.glass-login-card .ant-input-prefix {
+    color: #8892a4;
+}
+
+.glass-login-card .ant-checkbox-wrapper {
+    color: #8892a4;
+}
+
+.glass-login-card .ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #63b3ed;
+    border-color: #63b3ed;
+}
+
+.glass-login-card .ant-btn-primary {
+    background: linear-gradient(135deg, #63b3ed, #7c3aed) !important;
+    border: none !important;
+    box-shadow: 0 4px 20px rgba(99,179,237,0.25) !important;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.glass-login-card .ant-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(99,179,237,0.4) !important;
+}
+
+.login-link {
+    color: #63b3ed;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.login-link:hover {
+    color: #7c3aed;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(99,179,237,0.35); }
+  70%  { box-shadow: 0 0 0 12px rgba(99,179,237,0); }
+  100% { box-shadow: 0 0 0 0 rgba(99,179,237,0); }
+}

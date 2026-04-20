@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinical Dashboard — RetinaAI</title>
+  <style>
+    body { 
+      margin: 0; 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #080c14; 
+      color: #fff; 
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 250px;
+      background: rgba(255,255,255,0.02);
+      border-right: 1px solid rgba(255,255,255,0.08);
+      padding: 20px 0;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 20px;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sidebar li {
+      padding: 15px 24px;
+    }
+    .sidebar li a {
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      display: block;
+      font-size: 16px;
+    }
+    .sidebar li a:hover {
+      color: #fff;
+    }
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      height: 64px;
+      background: rgba(8, 12, 20, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 24px;
+    }
+    .content-padding {
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .card h3 {
+      margin-top: 0;
+      color: rgba(255,255,255,0.65);
+      font-size: 14px;
+      font-weight: normal;
+    }
+    .card .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin: 10px 0 0 0;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 24px;
+    }
+    .upload-area {
+      border: 1px dashed rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.02);
+      border-radius: 8px;
+      padding: 40px 20px;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .upload-area input[type=file] {
+      margin-bottom: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 12px 16px;
+      text-align: left;
+    }
+    th {
+      color: rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.02);
+      font-weight: normal;
+    }
+    tr:hover {
+      background: rgba(255,255,255,0.04);
+    }
+    .btn {
+      background: #1677ff;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn:hover {
+      background: #4096ff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <h2>👁️ RetinaAI</h2>
+    <ul>
+      <li><a href="/dashboard">Analysis Center</a></li>
+      <li><a href="/history">All Records</a></li>
+      <li><a href="/">Exit to Site</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <div class="header">
+      <span>Admin Panel</span>
+    </div>
+    
+    <div class="content-padding">
+      {% set total_scans = history|length %}
+      {% set abnormal_scans = history | selectattr('label', 'ne', 'No DR') | list | length %}
+      {% set abnormal_rate = (abnormal_scans / total_scans * 100)|round(1) if total_scans > 0 else 0 %}
+
+      <div class="stats-grid">
+        <div class="card">
+          <h3>Total Scans</h3>
+          <p class="stat-value">{{ total_scans }}</p>
+        </div>
+        <div class="card">
+          <h3>Abnormal Rate</h3>
+          <p class="stat-value" style="color: {% if abnormal_scans > 0 %}#ff4d4f{% else %}#3f8600{% endif %};">{{ abnormal_rate }}%</p>
+        </div>
+        <div class="card">
+          <h3>AI System</h3>
+          <p class="stat-value" style="color: #3f8600;">Ready</p>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="card">
+          <h3 style="font-size: 16px; color: #fff; margin-bottom: 8px;">Image Analysis</h3>
+          <div class="upload-area">
+            <p style="color: rgba(255,255,255,0.45); margin-bottom: 20px;">Select a retinal image to analyze (JPG/PNG)</p>
+            <form action="/predict" method="POST" enctype="multipart/form-data">
+              <input type="file" name="file" accept=".png, .jpg, .jpeg" required style="color: #fff;" />
+              <br/>
+              <button type="submit" class="btn">Upload and Analyze</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size: 16px; color: #fff;">Session History</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Scan</th>
+                <th>Diagnosis</th>
+                <th>Conf.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in history[:5] %}
+              <tr>
+                <td>
+                  <img src="{{ item.image_url }}" alt="scan" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);" />
+                </td>
+                <td>
+                  <span style="background: {{ item.color }}; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap;">
+                    {{ item.label }}
+                  </span>
+                </td>
+                <td>
+                  <strong>{{ item.confidence }}%</strong>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="3" style="text-align: center; color: rgba(255,255,255,0.45);">No scans yet in this session.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <div style="margin-top: 16px; text-align: center;">
+             <a href="/history" style="color: #1677ff; text-decoration: none; font-size: 14px;">View All Records ({{ total_scans }})</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

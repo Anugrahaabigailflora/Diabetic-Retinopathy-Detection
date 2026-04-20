@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Login — RetinaAI Dashboard{% endblock %}
+
+{% block content %}
+<div class="login-wrapper fade-up">
+  <div class="glass-card login-card">
+    <div style="margin-bottom: 32px;">
+      <div class="logo-icon" style="margin: 0 auto 16px; width: 56px; height: 56px; font-size: 24px;">🔐</div>
+      <h2 style="font-size: 1.8rem; font-weight: 700; margin-bottom: 8px;">Welcome Back</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Enter your credentials to access the clinical dashboard</p>
+    </div>
+
+    {% if error %}
+      <div class="error-msg">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form class="login-form" action="/login" method="POST">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" name="email" id="email" class="form-input" placeholder="admin@example.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" class="form-input" placeholder="••••••••" required>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-muted); cursor: pointer;">
+          <input type="checkbox" style="accent-color: var(--accent);"> Remember me
+        </label>
+        <a href="#" style="color: var(--accent); font-size: 0.82rem; text-decoration: none;">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="btn-primary">
+        <span>🧬 Access Dashboard</span>
+      </button>
+    </form>
+
+    <div style="margin-top: 32px; font-size: 0.85rem; color: var(--text-muted);">
+      Don't have an account? <a href="#" style="color: var(--accent); text-decoration: none; font-weight: 600;">Sign up now</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

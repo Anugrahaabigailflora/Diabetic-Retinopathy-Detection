@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Home — RetinaAI Detection{% endblock %}
+
+{% block content %}
+  <!-- ── Header ────────────────────────────────────────────────────────── -->
+  <header class="site-header fade-up">
+    <div class="logo-icon">👁️</div>
+    <div>
+      <div class="site-title">RetinaAI</div>
+      <div class="site-subtitle">Diabetic Retinopathy Detection</div>
+    </div>
+  </header>
+
+  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+  <section class="hero fade-up fade-up-delay-1">
+    <h1>AI-Powered Retinal<br>Disease Analysis</h1>
+    <p>Upload a fundus photograph to instantly detect the severity of diabetic retinopathy using our EfficientNetB0 model with Grad-CAM explainability.</p>
+  </section>
+
+  <!-- ── Upload Card ──────────────────────────────────────────────────── -->
+  <div class="glass-card upload-card fade-up fade-up-delay-2">
+    <form id="upload-form" action="/predict" method="POST" enctype="multipart/form-data">
+
+      <!-- Drop zone -->
+      <div class="drop-zone" id="drop-zone">
+        <span class="drop-icon">🔬</span>
+        <div class="drop-title">Drop your retinal image here</div>
+        <div class="drop-hint">or <span id="browse-link">browse files</span> to upload</div>
+        <input type="file" name="file" id="file-input" accept=".png,.jpg,.jpeg" required />
+      </div>
+
+      <!-- Preview -->
+      <div class="preview-wrap" id="preview-wrap">
+        <img id="preview-img" src="" alt="Preview" />
+        <span class="preview-badge" id="preview-badge">—</span>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn-primary" type="submit" id="submit-btn" disabled>
+        <span class="spinner" id="spinner"></span>
+        <span id="btn-text">🧬 Analyze Image</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- ── Info tags ─────────────────────────────────────────────────────── -->
+  <div class="info-tags fade-up fade-up-delay-3">
+    <span class="info-tag">⚡ EfficientNetB0</span>
+    <span class="info-tag">🧠 Grad-CAM XAI</span>
+    <span class="info-tag">📊 5-Class DR Grading</span>
+    <span class="info-tag">🔒 Processed Locally</span>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const dropZone   = document.getElementById('drop-zone');
+  const fileInput  = document.getElementById('file-input');
+  const browseLink = document.getElementById('browse-link');
+  const previewWrap= document.getElementById('preview-wrap');
+  const previewImg = document.getElementById('preview-img');
+  const previewBadge = document.getElementById('preview-badge');
+  const submitBtn  = document.getElementById('submit-btn');
+  const spinner    = document.getElementById('spinner');
+  const btnText    = document.getElementById('btn-text');
+  const form       = document.getElementById('upload-form');
+
+  // Browse click
+  browseLink.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  // Drag events
+  ['dragenter','dragover'].forEach(e =>
+    dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add('drag-over'); })
+  );
+  ['dragleave','drop'].forEach(e =>
+    dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove('drag-over'); })
+  );
+  dropZone.addEventListener('drop', ev => {
+    const files = ev.dataTransfer.files;
+    if (files.length) handleFile(files[0]);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    const allowed = ['image/png','image/jpeg'];
+    if (!allowed.includes(file.type)) { alert('Please upload a PNG or JPEG image.'); return; }
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      previewBadge.textContent = file.name.length > 28 ? file.name.slice(0,26)+'…' : file.name;
+      previewWrap.style.display = 'block';
+      submitBtn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  form.addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    btnText.textContent = 'Analyzing…';
+    spinner.style.display = 'block';
+  });
+</script>
+{% endblock %}

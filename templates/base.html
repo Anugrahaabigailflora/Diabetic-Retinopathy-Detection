@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RetinaAI — Blindness Detection{% endblock %}</title>
+  <meta name="description" content="AI-powered diabetic retinopathy detection using EfficientNetB0 and Grad-CAM explainability." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────────────────────── -->
+  <nav class="main-nav">
+    <a href="/" class="nav-logo">
+      <div class="logo-icon" style="animation: none; width: 32px; height: 32px; font-size: 14px;">👁️</div>
+      <div class="site-title">RetinaAI</div>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
+      <a href="/history" class="nav-link {% if request.path == '/history' %}active{% endif %}">History</a>
+      <a href="/login" class="nav-login-btn">Login</a>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    {% block content %}{% endblock %}
+    
+    <footer class="footer">
+      &copy; 2026 RetinaAI &mdash; APTOS 2019 Blindness Detection
+    </footer>
+  </div>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

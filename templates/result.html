@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analysis Result — RetinaAI</title>
+    <meta name="description" content="Diabetic retinopathy analysis result with Grad-CAM heatmap explanation." />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+    <div class="page-wrapper">
+
+        <!-- ── Header ────────────────────────────────────────────────────────── -->
+        <header class="site-header fade-up">
+            <div class="logo-icon">👁️</div>
+            <div>
+                <div class="site-title">RetinaAI</div>
+                <div class="site-subtitle">Analysis Complete</div>
+            </div>
+        </header>
+
+        <!-- ── Diagnosis Card ────────────────────────────────────────────────── -->
+        <div class="glass-card diag-card fade-up fade-up-delay-1">
+
+            <div class="result-header">
+                <div>
+                    <div class="diag-title">Diagnosis Result</div>
+                    <div class="diag-class" style="color: {{ class_color }}">{{ class_name }}</div>
+                </div>
+                <span class="severity-badge"
+                    style="color: {{ class_color }}; border-color: {{ class_color }}; background: {{ class_color }}18;">
+                    {% if class_idx == 0 %}✅{% elif class_idx == 1 %}🟡{% elif class_idx == 2 %}🟠{% elif class_idx == 3
+                    %}🔴{% else %}🚨{% endif %}
+                    Grade {{ class_idx }}
+                </span>
+            </div>
+
+            <p class="diag-desc">{{ class_desc }}</p>
+
+            <!-- Confidence bar -->
+            <div class="conf-label">
+                <span>Confidence</span>
+                <strong>{{ confidence }}%</strong>
+            </div>
+            <div class="conf-track">
+                <div class="conf-bar" id="conf-bar" style="width: 0%;"></div>
+            </div>
+
+            <!-- Per-class probability breakdown -->
+            <div class="prob-grid">
+                {% for i in range(class_names|length) %}
+                <div class="prob-row">
+                    <span class="label">{{ class_names[i] }}</span>
+                    <div class="prob-track">
+                        <div class="prob-bar" data-width="{{ all_probs[i] }}"
+                            style="width: 0%; background: {% if i == class_idx %}{{ class_color }}{% else %}rgba(255,255,255,0.15){% endif %};">
+                        </div>
+                    </div>
+                    <span class="pct">{{ all_probs[i] }}%</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ── Images Card ───────────────────────────────────────────────────── -->
+        <div class="glass-card images-card fade-up fade-up-delay-2">
+            <div class="diag-title" style="margin-bottom:20px;">Visual Explanation (Grad-CAM)</div>
+            <div class="images-grid">
+                <!-- Original -->
+                <div class="img-box">
+                    <div class="img-label">📷 Original Image</div>
+                    <img src="{{ url_for('static', filename='uploads/' + orig_file) }}" alt="Original retinal image" />
+                </div>
+                <!-- Grad-CAM -->
+                <div class="img-box">
+                    <div class="img-label">🔥 Grad-CAM Heatmap</div>
+                    <img src="{{ url_for('static', filename='uploads/' + gcam_file) }}"
+                        alt="Grad-CAM Heatmap overlay" />
+                    <div class="heatmap-legend">
+                        <span>Low</span>
+                        <div class="legend-bar"></div>
+                        <span>High activation</span>
+                    </div>
+                </div>
+            </div>
+
+            <p style="margin-top: 20px; font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;">
+                The Grad-CAM overlay highlights the regions of the retinal image the model focused on when making this
+                prediction.
+                <strong style="color: var(--text-primary);">Warmer colors (red/yellow)</strong> indicate higher
+                importance for the classification decision.
+            </p>
+        </div>
+
+        <!-- ── Actions ───────────────────────────────────────────────────────── -->
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;" class="fade-up fade-up-delay-3">
+            <a href="/" class="btn-secondary">← Analyze Another Image</a>
+        </div>
+
+        <!-- ── Disclaimer ───────────────────────────────────────────────────── -->
+        <div style="max-width:600px; margin-top:32px; text-align:center; font-size:0.75rem; color:rgba(136,146,164,0.55); line-height:1.6;"
+            class="fade-up fade-up-delay-3">
+            ⚠️ <strong style="color:rgba(136,146,164,0.7)">Medical Disclaimer:</strong> This tool is for research and
+            educational purposes only and should not be used as a substitute for professional medical advice, diagnosis,
+            or treatment.
+        </div>
+
+        <footer class="footer">
+            &copy; 2026 RetinaAI &mdash; APTOS 2019 Blindness Detection
+        </footer>
+    </div>
+
+    <!-- ── JS: animate bars on load ──────────────────────────────────────────── -->
+    <script>
+        window.addEventListener('load', () => {
+            // Confidence bar
+            setTimeout(() => {
+                document.getElementById('conf-bar').style.width = '{{ confidence }}%';
+            }, 200);
+
+            // Per-class probability bars
+            document.querySelectorAll('.prob-bar').forEach((bar, i) => {
+                setTimeout(() => {
+                    bar.style.width = bar.dataset.width + '%';
+                }, 300 + i * 80);
+            });
+        });
+    </script>
+</body>
+
+</html>

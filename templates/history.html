@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnosis History — RetinaAI{% endblock %}
+
+{% block content %}
+  <header class="site-header fade-up">
+    <div class="logo-icon">📜</div>
+    <div>
+      <div class="site-title">Diagnosis History</div>
+      <div class="site-subtitle">Review previous retinal scans and analysis results</div>
+    </div>
+  </header>
+
+  <div class="history-container fade-up fade-up-delay-1">
+    {% if history %}
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Scan Preview</th>
+            <th>Diagnosis</th>
+            <th>Confidence</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in history %}
+            <tr class="history-row">
+              <td>
+                <img src="{{ item.image_url }}" alt="Scan" class="history-img" />
+              </td>
+              <td>
+                <span class="history-status" style="color: {{ item.color }}">
+                  {{ item.label }}
+                </span>
+              </td>
+              <td>
+                <span style="font-weight: 600;">{{ item.confidence }}%</span>
+              </td>
+              <td>
+                <a href="#" class="nav-link" style="color: var(--accent); font-size: 0.8rem;">View Details</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="glass-card" style="padding: 60px; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 20px;">📂</div>
+        <h3>No history found</h3>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Start by uploading a retinal scan on the home page.</p>
+        <a href="/" class="btn-primary" style="display: inline-flex; width: auto;">Go to Home</a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
