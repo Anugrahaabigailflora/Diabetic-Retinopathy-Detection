@@ -52,3 +52,4 @@ train_images/
 test_images/
 models/
 *.csv
+static/uploads/
