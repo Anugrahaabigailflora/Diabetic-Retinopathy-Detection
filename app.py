@@ -6,7 +6,7 @@ import tensorflow as tf
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_cors import CORS
 from tensorflow.keras.applications.efficientnet import preprocess_input
-
+from chatbot import ask_chatbot
 # ── Config ──────────────────────────────────────────────────────────────────
 BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH    = os.path.join(BASE_DIR, "models", "dr_model.keras")
@@ -31,6 +31,7 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # In-memory history for demo (global list)
 HISTORY_LOG = []
+CURRENT_RESULT = "Unknown"
 
 # ── Load model once at startup ───────────────────────────────────────────────
 print("Loading model...")
@@ -125,6 +126,8 @@ def predict():
     # Run model
     class_name, confidence, all_probs, gcam_file, orig_file, class_idx = run_inference(save_path)
     os.remove(save_path)  # remove raw upload
+    global CURRENT_RESULT
+    CURRENT_RESULT = class_name
 
     # Build full URLs
     host = request.host_url.rstrip("/")
@@ -199,6 +202,20 @@ def login():
 def dashboard():
     return render_template("dashboard.html", history=HISTORY_LOG)
 
+@app.route("/chat", methods=["POST"])
+def chat():
 
+    data = request.get_json()
+
+    question = data.get("question")
+
+    response = ask_chatbot(
+        CURRENT_RESULT,
+        question
+    )
+
+    return jsonify({
+        "response": response
+    })
 if __name__ == "__main__":
     app.run(host='0.0.0.0', port=5000, debug=True)
